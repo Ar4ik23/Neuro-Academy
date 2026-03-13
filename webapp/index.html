@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Control Dashboard</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=17.5">
+</head>
+
+<body class="dark-mode">
+    <div id="app">
+        <!-- Tab Content: Home -->
+        <div id="tab-home" class="tab-content active">
+            <header class="home-header">
+                <div>
+                    <h1 id="user-name">Загрузка...</h1>
+                    <p id="user-bio"></p>
+                </div>
+            </header>
+
+            <section class="card glass course-progress-card">
+                <div class="course-progress-header">
+                    <h2>🤖 AI-model 2.0</h2>
+                    <span id="course-progress-label" class="course-progress-pct">0%</span>
+                </div>
+                <div class="course-progress-track">
+                    <div id="course-progress-bar" class="course-progress-fill" style="width:0%"></div>
+                </div>
+                <button id="course-next-lesson" class="course-continue-btn">▶ Урок 0: Начни отсюда</button>
+            </section>
+        </div>
+
+        <!-- Tab Content: Courses -->
+        <div id="tab-courses" class="tab-content">
+            <header>
+                <h1>🎓 Курсы</h1>
+            </header>
+            <div class="courses-grid">
+                <div class="card glass course-card">
+                    <div class="course-badge">🔥 Новинка 2026</div>
+                    <div class="course-icon">🤖</div>
+                    <h3>AI-model 2.0</h3>
+                    <p class="course-subtitle">Запусти свою AI-модель и заработай первые $500–$1 000 уже в первый месяц
+                    </p>
+                    <div class="course-meta">
+                        <span class="course-tag">12 уроков</span>
+                        <span class="course-tag">2026</span>
+                        <span class="course-tag">💰 $500–$1K</span>
+                    </div>
+                    <div class="card-progress-track">
+                        <div id="card-progress-bar" class="card-progress-fill" style="width:0%"></div>
+                    </div>
+                    <div class="card-progress-row">
+                        <span id="card-progress-label" class="card-progress-pct">0% пройдено</span>
+                    </div>
+                    <button class="btn-course-start" id="btn-open-course">Начать курс →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lessons Screen (full overlay) -->
+        <div id="lessons-screen" class="lessons-screen hidden">
+            <div class="lessons-header">
+                <button id="btn-back-courses" class="btn-back">← Назад</button>
+                <h2>AI-model 2.0</h2>
+                <span class="lessons-progress" id="lessons-progress">0 / 12</span>
+            </div>
+            <div class="lessons-list" id="lessons-list">
+                <!-- Lessons will be rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Lesson Detail Screen -->
+        <div id="lesson-detail-screen" class="lessons-screen hidden">
+            <div class="lessons-header">
+                <button id="btn-back-lesson-detail" class="btn-back">← Назад</button>
+                <h2 id="lesson-detail-title">Урок</h2>
+                <span id="lesson-detail-num" class="lessons-progress"></span>
+            </div>
+            <div id="lesson-detail-body" class="lesson-detail-content">
+                <!-- Content rendered by JS -->
+            </div>
+        </div>
+
+
+        <!-- Tab Content: Chat -->
+        <div id="tab-chat" class="tab-content">
+            <header>
+                <h1>💬 Чат с ИИ</h1>
+            </header>
+            <div id="chat-container" class="glass chat-box">
+                <div id="chat-messages"></div>
+            </div>
+            <div class="input-group glass">
+                <input type="text" id="chat-input" placeholder="Напиши сообщение...">
+                <button id="send-chat">🚀</button>
+            </div>
+        </div>
+
+        <!-- Tab Content: Notes -->
+        <div id="tab-notes" class="tab-content">
+            <header>
+                <h1>📔 Заметки</h1>
+            </header>
+            <div class="input-group glass">
+                <input type="text" id="note-input" placeholder="Новая заметка...">
+                <button id="save-note">💾</button>
+            </div>
+            <div class="card glass">
+                <ul id="full-notes-list" class="list"></ul>
+            </div>
+        </div>
+
+        <!-- Selection Context Menu -->
+        <div id="selection-menu" class="selection-menu hidden">
+            <button id="btn-sel-note" class="sel-menu-btn">📝 Сделать заметку</button>
+            <div class="sel-divider"></div>
+            <button id="btn-sel-ask" class="sel-menu-btn">🤖 Спросить Артемиуса</button>
+            <div class="sel-arrow"></div>
+        </div>
+
+        <!-- Note Modal (Bottom Sheet) -->
+        <div id="note-modal" class="modal-overlay hidden">
+            <div class="bottom-sheet glass">
+                <div class="sheet-header">
+                    <h3>Новая заметка</h3>
+                    <button class="btn-close-sheet" onclick="closeSheets()">✕</button>
+                </div>
+                <div class="sheet-content">
+                    <div class="selected-text-preview" id="note-selected-text"></div>
+                    <textarea id="note-comment-input" class="sheet-textarea"
+                        placeholder="Ваш комментарий к выделенному тексту..."></textarea>
+                    <button id="btn-save-course-note" class="btn-primary" style="width:100%">Сохранить заметку</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ask Artemius Modal (Bottom Sheet) -->
+        <div id="ask-modal" class="modal-overlay hidden">
+            <div class="bottom-sheet glass">
+                <div class="sheet-header">
+                    <h3>Спросить Артемиуса</h3>
+                    <button class="btn-close-sheet" onclick="closeSheets()">✕</button>
+                </div>
+                <div class="sheet-content">
+                    <div class="selected-text-preview" id="ask-selected-text"></div>
+                    <textarea id="ask-comment-input" class="sheet-textarea"
+                        placeholder="Ваш вопрос Артемиусу..."></textarea>
+                    <button id="btn-ask-artemius" class="btn-primary" style="width:100%">Отправить вопрос</button>
+                    <!-- AI response container -->
+                    <div id="ai-response-container" class="ai-response-box hidden">
+                        <p id="ai-response-text"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Viewer Modal (Fullscreen) -->
+        <div id="pdf-modal" class="pdf-modal hidden">
+            <div class="pdf-header">
+                <h3>Презентация курса</h3>
+                <button class="btn-close-pdf" onclick="closePdfViewer()">✕</button>
+            </div>
+            <div class="pdf-content" id="pdf-viewer-content">
+                <!-- iframe will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Navigation Bar -->
+        <nav class="bottom-nav glass">
+            <button class="nav-item active" data-tab="tab-home">🏠<span>Главная</span></button>
+            <button class="nav-item" data-tab="tab-courses">🎓<span>Курсы</span></button>
+            <button class="nav-item" data-tab="tab-chat">💬<span>Чат</span></button>
+            <button class="nav-item" data-tab="tab-notes">📔<span>Заметки</span></button>
+        </nav>
+    </div>
+    <!-- Floating Artemius Button -->
+    <div id="artemius-floating-btn" class="floating-btn hidden">
+        <span>🤖</span>
+    </div>
+
+    <script src="app.js?v=17.7"></script>
+</body>
+
+</html>
